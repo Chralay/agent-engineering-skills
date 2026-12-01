@@ -65,6 +65,27 @@ Default to a prerequisite confirmation phase when any of these conditions apply:
 
 Skip the phase only for simple, single-path behavior whose requirements are already explicit, and state why it is safe to skip.
 
+#### Clarify Observable Trade-offs Before Choosing Mechanisms
+
+Prefer resolving meaningful behavior choices during Spec preparation, after inspecting the relevant code and contracts. Do not leave discoverable choices to implementation or review by default.
+
+- Avoid benefit-only questions such as "要不要统一", "要不要最新状态", or "是否保持一致". Agreement with that goal does not by itself confirm the strongest timing or consistency guarantee.
+- For an unresolved choice, lead with a concise comparison: current logic, proposed logic, directly affected methods, and the benefit/cost that needs a decision. Explain the verified trigger and user-visible difference; name inspected files and methods and summarize each intended change, without expanding into a full call graph or code listing. Mark uncertain impact as unverified; do not invent methods, race scenarios, or precise cost estimates.
+- Specify the affected data, fields, consumers, and timing. For example, protecting saved data from stale writes and requiring every current UI response to show the latest data are separate decisions.
+- Recommend the simplest alternative that meets the confirmed requirements, with its accepted delay or limitation made explicit. Let the user decide that behavioral trade-off; do not ask them to choose getters, cache references, extra parameters, or helper structure when those choices preserve the same contract.
+- Record the confirmed behavior and accepted trade-off in the Spec, including the consistency scope or update timing when relevant. Do not turn an abstract preference into an unconfirmed strict guarantee, or use an accepted display delay to relax independent persistence or submission protections.
+
+Use this compact comparison for each material choice; keep each item brief and expand only where the decision requires it:
+
+```text
+现有逻辑：<触发条件、当前处理和用户看到的结果>
+计划逻辑：<改后的处理和用户可见差别；有多个方案时分别简述>
+涉及方法：<文件:方法> — <改什么；其他直接受影响的方法同样简述>
+收益与代价：<收益、维护成本或行为限制；推荐方案及理由>
+```
+
+Method names make the proposed scope reviewable; they are not a request for the user to design internal implementation details.
+
 ### 3. Write the Prerequisite Confirmation in the Target Spec
 
 For the first draft of a feature that requires confirmation, write only metadata and section 0 in the target Spec. Do not expand the full implementation Spec yet:
@@ -123,6 +144,7 @@ After explicit approval:
 2. Expand the ten formal sections in the same file.
 3. Reduce section 0 to an `已确认决策索引` containing only decision ids, concise conclusions, sources, links to canonical rules, and affected sections.
 4. Put full logic only in the formal sections; rely on Git history for discarded alternatives.
+5. At formal Spec delivery, initialize the `修改记录` described in section 9. Keep the last delivery before this coding/review cycle as its baseline.
 
 ```markdown
 ## 0. 已确认决策索引
@@ -188,6 +210,8 @@ Before these sections, add a short metadata block when useful:
 
 ### 9. Handle Reviews and Reopened Decisions
 
+Use the same observable trade-off questions for behavioral gaps discovered during implementation or review. Ordinary implementation choices that preserve the confirmed contract do not reopen product confirmation.
+
 Classify review follow-up before editing:
 
 - For an explanation, typo, or isolated sentence change, edit directly and run only focused checks.
@@ -201,6 +225,31 @@ Match review scope to impact:
 1. During prerequisite confirmation, check only section 0, applicable matrices, and the confirmation record.
 2. When the formal Spec is first completed, check the whole document once for scope, data, interfaces, lifecycle, acceptance, and risk consistency.
 3. For later changes, check the decision index, affected sections, and corresponding acceptance criteria and risks. Recheck the whole document only when the change affects scope, core state ownership, persistence structure, the main lifecycle, or at least three core sections.
+
+#### Record Spec Logic Changes During Code Review
+
+At formal delivery, add a `修改记录` section after the metadata and before the decision index/body. Identify the last delivered Spec before the current coding/review cycle by its known date/version or commit; keep that baseline fixed throughout the cycle. Prerequisite drafts do not establish a delivery baseline. Do not silently replace it with the latest revision or invent a missing baseline from current code.
+
+When code review changes Spec behavior, contracts, or acceptance rules, update the canonical text and this table together:
+
+- Add one column per review round that changes Spec logic, labeled with the round and date; consolidate that round's edits in the same column.
+- Use one row per affected rule, with its rule link and directly affected `file:method` names. Summarize the original delivered logic in the baseline column and the resulting logic in each review column, adding a short reason where useful.
+- Retain previous columns. Carry unchanged short summaries forward so the baseline and rightmost column directly show the cumulative difference, without requiring readers to reconstruct intermediate changes.
+- For a rule first changed in a later round, recover its baseline from the delivered Spec; mark genuinely new rules as `原 Spec 未定义`. If history cannot be verified, mark it `基线待核实` rather than guessing. If a rule returns to its baseline behavior, say so.
+- Before the first logic change, state `交付后暂无逻辑修改`; do not fill the table with unchanged rules. Code-only fixes and wording/formatting changes without a logic change do not create review columns.
+- This is a concise history of delivered rule changes, not a second implementation contract or a record of unconfirmed proposals. Keep full logic in the canonical sections and synchronize affected acceptance rules; distinguish Spec changes from fixes that merely bring code into compliance.
+
+Table shape, not actual project history:
+
+```markdown
+## 修改记录
+
+> 交付基线：<日期 / 版本标识>；本轮编码与 Review 期间保持不变。
+
+| 规则 / 涉及方法 | 原 Spec 逻辑（交付基线） | Review 1（日期） | Review 2（日期） |
+| --- | --- | --- | --- |
+| <规则链接> / <文件:方法> | <交付时的简短逻辑> | <本轮修改后的逻辑及简短原因> | <当前逻辑；未变时沿用上一列摘要> |
+```
 
 ## Writing Style
 
@@ -222,6 +271,8 @@ Before finalizing, verify:
 - Every `必须`, `只`, `不得`, default, status set, timeout, and error action has an item-level source or remains marked `待确认`.
 - A complex feature does not expand beyond section 0 before explicit user approval, and its draft status says it is not an implementation basis.
 - Applicable confirmation matrices and `0.8 确认记录` are complete without requiring readers to reconstruct decisions from the whole document.
+- Material choices briefly compare current logic, proposed logic, affected files/methods, and benefits/costs; confirmed rules identify scope, timing, and accepted limitations instead of strengthening an abstract goal.
+- After code-review-driven Spec changes, `修改记录` preserves the delivered baseline and prior review columns; its latest summaries agree with the canonical rules and acceptance criteria.
 - Skill proposals, reference behavior, and common UX remain proposals until the user confirms them.
 - The prerequisite confirmation and formal Spec remain in one file; after approval, section 0 is only a decision index.
 - Goals, constraints, data structures, interfaces, acceptance criteria, and risks do not contradict one another.
