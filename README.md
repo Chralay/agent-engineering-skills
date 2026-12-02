@@ -6,6 +6,7 @@
 
 | Skill | 用途 |
 | --- | --- |
+| [`generate-commit-message`](./generate-commit-message/) | 基于暂存区生成分支名建议和中文提交信息，突出改动前后行为、原因与影响。来源：[chuqing1997/codex-skills](https://github.com/chuqing1997/codex-skills)，已按本地写作偏好调整。 |
 | [`code-review`](./code-review/) | 按已确认的 Spec 或执行思路审查代码，修复并验证 P0/P1，汇总 P2/P3。 |
 | [`feature-architecture-recon`](./feature-architecture-recon/) | 基于仓库证据调研现有架构，并在变更前评估方案的契约兼容性、职责归属和影响范围。 |
 | [`review-comment-handler`](./review-comment-handler/) | 可追踪地处理批量评审意见，先分类和讨论，再统一修改并输出最终处理清单。 |
