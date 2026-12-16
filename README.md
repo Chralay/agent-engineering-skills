@@ -11,6 +11,7 @@
 | [`feature-architecture-recon`](./feature-architecture-recon/) | 基于仓库证据调研现有架构，并在变更前评估方案的契约兼容性、职责归属和影响范围。 |
 | [`review-comment-handler`](./review-comment-handler/) | 可追踪地处理批量评审意见，先分类和讨论，再统一修改并输出最终处理清单。 |
 | [`write-frontend-spec`](./write-frontend-spec/) | 将业务需求、当前代码和接口契约整理为可实现、可验收的前端功能技术 Spec。 |
+| [`write-client-service-spec`](./write-client-service-spec/) | 将客户端服务的需求、架构时序、本地接口、持久化顺序、并发边界与防御裁剪整理为可分步实现、可验收的技术 Spec。 |
 | [`write-test-design`](./write-test-design/) | 将已确认的前端 Spec 转换为业务可读、可追踪的测试设计。 |
 | [`write-unit-test`](./write-unit-test/) | 根据已确认的 Test Design 编写可追踪、可验证的 Vue 或 React 前端单元测试。 |
 | [`write-story-driven-tech-articles`](./write-story-driven-tech-articles/) | 使用问题驱动、渐进揭示和完整收束的方式编写或改写技术文章。 |
